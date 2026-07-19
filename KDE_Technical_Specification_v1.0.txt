@@ -1,0 +1,2179 @@
+# KDE_Technical_Specification_v1.0
+
+Version: 1.0  
+Project: Knowledge Discovery Engine (KDE)  
+Status: Final
+
+---
+
+# 1. Overview
+
+## 1.1 Purpose
+
+본 문서는 KDE(Knowledge Discovery Engine)의 구현 기준을 정의한다.
+
+PRD가 **무엇을 구현해야 하는가**를 정의한다면,
+Technical Specification은 **어떻게 구현할 것인가**를 정의한다.
+
+본 문서는 V1 구현을 기준으로 작성되었다.
+
+---
+
+## 1.2 Design Principles
+
+KDE는 다음 원칙을 따른다.
+
+### Single Responsibility
+
+모든 모듈은 하나의 책임만 가진다.
+
+---
+
+### Immutable Dataset
+
+생성된 Dataset은 수정하지 않는다.
+
+---
+
+### Pipeline Architecture
+
+모든 데이터는 단방향으로 흐른다.
+
+---
+
+### AI-assisted, not AI-generated
+
+AI는 정보를 생성하지 않는다.
+
+AI는
+
+- 분석
+- 요약
+- 번역
+- 분류
+- 연결
+
+만 수행한다.
+
+---
+
+### Renderer Independence
+
+Renderer는 Dataset을 표시만 한다.
+
+Renderer는 Dataset을 수정하지 않는다.
+
+---
+
+# 2. System Architecture
+
+## Overall Architecture
+
+```
+                External Sources
+────────────────────────────────────────
+
+ RSS
+ API
+ Website
+ Official Blog
+ Newsletter
+ YouTube
+ Podcast
+ Research Paper
+ Book Metadata
+
+                │
+                ▼
+
+             Collector
+
+                │
+                ▼
+
+            Normalizer
+
+                │
+                ▼
+
+      AI Processing Pipeline
+
+                │
+                ▼
+
+ Adaptive Discovery Engine
+
+                │
+                ▼
+
+          KDF Generator
+
+                │
+                ▼
+
+            KDF Dataset
+
+                │
+                ▼
+
+      Dashboard Renderer
+
+                │
+                ▼
+
+        Learning Signals
+
+                │
+                ▼
+
+              Export
+```
+
+---
+
+## Data Flow
+
+Source
+
+↓
+
+Collect
+
+↓
+
+Normalize
+
+↓
+
+Analyze
+
+↓
+
+Discover
+
+↓
+
+Generate
+
+↓
+
+Render
+
+↓
+
+Learn
+
+↓
+
+Export
+
+모든 데이터는 역방향으로 흐르지 않는다.
+
+---
+
+# 3. Module Responsibilities
+
+## Source
+
+외부 콘텐츠 제공자
+
+예)
+
+- RSS
+- API
+- Website
+- Newsletter
+- YouTube
+
+Source는 시스템 내부 상태를 가지지 않는다.
+
+---
+
+## Collector
+
+역할
+
+- Source 접근
+- 콘텐츠 수집
+- Retry 수행
+- Sync 기록
+
+Collector는 데이터를 해석하지 않는다.
+
+---
+
+## Normalizer
+
+역할
+
+모든 콘텐츠를 동일한 구조로 변환한다.
+
+예)
+
+RSS
+
+↓
+
+RSSEntry
+
+YouTube
+
+↓
+
+Video
+
+API
+
+↓
+
+Article
+
+↓
+
+Unified Content
+
+---
+
+## AI Processing Pipeline
+
+역할
+
+- Duplicate Detection
+- Translation
+- Summary
+- Category Classification
+- Quality Evaluation
+- Project Relevance Analysis
+
+AI는 원본을 변경하지 않는다.
+
+AI는 새로운 사실을 생성하지 않는다.
+
+---
+
+## Adaptive Discovery Engine
+
+역할
+
+오늘 보여줄 콘텐츠를 선택한다.
+
+Discovery Engine은 저장 기능을 갖지 않는다.
+
+선택만 수행한다.
+
+---
+
+## KDF Generator
+
+역할
+
+선택된 콘텐츠를 하나의 Daily Feed로 생성한다.
+
+Generator는 Dataset 생성만 수행한다.
+
+---
+
+## Dashboard Renderer
+
+역할
+
+Dataset을 화면에 표시한다.
+
+Renderer는
+
+- 수정
+- 계산
+- 평가
+
+를 수행하지 않는다.
+
+---
+
+## Learning Signals
+
+사용자의 행동을 기록한다.
+
+예)
+
+Expand
+
+Original
+
+Related
+
+Export
+
+Not Interested
+
+---
+
+## Export
+
+Dataset 일부를 외부 시스템에서 사용할 수 있는 형태로 제공한다.
+
+---
+
+# 4. Source Registry
+
+## Purpose
+
+Source Registry는 모든 정보원의 메타데이터를 관리한다.
+
+Collector는 Registry를 기준으로 동작한다.
+
+---
+
+## Registry Schema
+
+| Field | Description |
+|------|-------------|
+| Name | Source 이름 |
+| Type | Source 종류 |
+| Category | 기본 카테고리 |
+| Priority | 운영 우선순위 |
+| Reliability | 기본 신뢰도 |
+| Language | 언어 |
+| Enabled | 사용 여부 |
+| Last Sync | 마지막 동기화 |
+
+---
+
+## Source Type
+
+지원 타입
+
+- RSS
+- API
+- Website
+- Official Blog
+- Newsletter
+- YouTube
+- Podcast
+- Research Metadata
+- Book Metadata
+
+---
+
+## Priority
+
+Priority는 콘텐츠 품질이 아니다.
+
+운영 우선순위를 의미한다.
+
+### Critical
+
+반드시 수집해야 하는 Source
+
+예)
+
+Official API
+
+Official Blog
+
+---
+
+### High
+
+가능하면 항상 유지해야 하는 Source
+
+---
+
+### Medium
+
+일반적인 정보원
+
+---
+
+### Low
+
+보조 정보원
+
+---
+
+## Reliability
+
+Reliability는 Source의 기본 신뢰도를 의미한다.
+
+### High
+
+- Official
+- Research
+- Government
+
+---
+
+### Medium
+
+- Community
+- Industry Blog
+
+---
+
+### Low
+
+- Personal Blog
+- 개인 의견 중심 콘텐츠
+
+---
+
+## Health Status
+
+각 Source는 상태를 가진다.
+
+- Active
+- Warning
+- Error
+- Disabled
+
+---
+
+## Failure Policy
+
+수집 실패
+
+↓
+
+Retry
+
+↓
+
+Retry 실패
+
+↓
+
+Warning
+
+↓
+
+지속 실패
+
+↓
+
+Disabled
+
+Collector는 Disabled Source를 자동으로 건너뛴다.
+
+---
+
+## Version Tracking
+
+Collector는 Source의 변경 사항을 기록한다.
+
+예)
+
+- 구조 변경
+- Feed 변경
+- API Version 변경
+
+이는 장애 분석을 위한 운영 정보이며 콘텐츠 데이터와는 별도로 관리한다.
+
+---
+
+# 5. Unified Content Model
+
+모든 콘텐츠는 동일한 구조를 가진다.
+
+## Required Fields
+
+- id
+- title
+- source
+- source_type
+- category
+- language
+- published_at
+- url
+- content_type
+- summary
+
+---
+
+## AI Metadata
+
+- duplicate_group
+- translated_summary
+- quality_score
+- relevance_score
+- confidence_score
+
+---
+
+## Discovery Metadata
+
+- recommendation_reason
+- topic_cluster
+- related_contents
+
+---
+
+# 6. AI Processing Pipeline
+
+## Purpose
+
+AI Processing Pipeline은 수집된 콘텐츠를 사람이 소비하기 쉬운 형태로 변환하는 계층이다.
+
+이 계층은 새로운 정보를 생성하지 않으며, 원본 콘텐츠를 분석하여 구조화된 메타데이터를 생성하는 역할만 수행한다.
+
+---
+
+## Pipeline Sequence
+
+```
+Raw Content
+
+↓
+
+Language Detection
+
+↓
+
+Duplicate Detection
+
+↓
+
+Translation
+
+↓
+
+Summarization
+
+↓
+
+Category Classification
+
+↓
+
+Project Relevance
+
+↓
+
+Quality Evaluation
+
+↓
+
+Metadata Generation
+```
+
+각 단계는 독립적으로 실행될 수 있으며, 실패한 단계가 전체 파이프라인을 중단시키지 않아야 한다.
+
+---
+
+## 6.1 Language Detection
+
+콘텐츠의 원본 언어를 판별한다.
+
+### Output
+
+- language
+- translation_required
+
+---
+
+## 6.2 Duplicate Detection
+
+동일하거나 매우 유사한 콘텐츠를 하나의 그룹으로 묶는다.
+
+Duplicate Detection은 URL이 아닌 **내용 기반(Content Similarity)** 으로 수행한다.
+
+### Example
+
+Official Blog
+
+↓
+
+News Article
+
+↓
+
+Community Summary
+
+↓
+
+YouTube 소개 영상
+
+↓
+
+하나의 Duplicate Group으로 연결
+
+---
+
+### Output
+
+- duplicate_group
+- canonical_content
+
+canonical_content는 대표 콘텐츠를 의미한다.
+
+---
+
+## 6.3 Translation
+
+한국어가 아닌 콘텐츠는 번역 요약을 생성한다.
+
+원문은 항상 유지한다.
+
+### Output
+
+- translated_summary
+
+---
+
+## 6.4 Summarization
+
+AI는 콘텐츠를 짧고 일관된 형식으로 요약한다.
+
+요약은 원문의 의미를 유지해야 하며 새로운 해석을 추가하지 않는다.
+
+### Output
+
+- summary
+
+---
+
+## 6.5 Category Classification
+
+콘텐츠를 사전에 정의된 Category에 분류한다.
+
+V1에서는 단일 Category만 허용한다.
+
+### Example Categories
+
+- AI
+- Programming
+- Productivity
+- Philosophy
+- Social Welfare
+- Psychology
+- Books
+- Research
+
+---
+
+## 6.6 Project Relevance Evaluation
+
+콘텐츠가 현재 프로젝트와 얼마나 관련 있는지 평가한다.
+
+### Example Factors
+
+- 프로젝트 키워드
+- 기술 스택
+- 관심 분야
+- 등록된 Category
+
+### Output
+
+- relevance_score
+
+---
+
+## 6.7 Quality Evaluation
+
+콘텐츠 자체의 품질을 평가한다.
+
+평가 요소
+
+- 정보 밀도
+- 원본 여부
+- 신뢰도
+- 완성도
+- 중복 정도
+
+### Output
+
+- quality_score
+
+---
+
+## 6.8 Confidence Score
+
+AI가 분석 결과를 얼마나 신뢰하는지 기록한다.
+
+### Output
+
+- confidence_score
+
+Confidence는 사용자에게 직접 표시하지 않는다.
+
+운영 및 디버깅 용도로 사용한다.
+
+---
+
+# 7. Adaptive Discovery Engine
+
+## Purpose
+
+Adaptive Discovery Engine은 AI Processing 결과를 바탕으로 오늘의 Discovery를 선정한다.
+
+이 모듈은 콘텐츠를 생성하거나 수정하지 않는다.
+
+선택(Selection)만 수행한다.
+
+---
+
+## Input
+
+- Unified Content
+- AI Metadata
+- Source Metadata
+
+---
+
+## Evaluation Order
+
+### 1.
+
+Disabled Source 제거
+
+↓
+
+### 2.
+
+Duplicate 제거
+
+↓
+
+### 3.
+
+Quality 평가
+
+↓
+
+### 4.
+
+Project Relevance 평가
+
+↓
+
+### 5.
+
+Priority 적용
+
+↓
+
+### 6.
+
+Diversity 보정
+
+↓
+
+### 7.
+
+최종 Ranking
+
+↓
+
+### 8.
+
+Daily Selection
+
+---
+
+## Daily Selection Rules
+
+- 하루 1회 생성
+- 최대 20개
+- 동일 Topic 최소화
+- 다양한 Category 유지
+- High Priority Source 우선
+- Duplicate Group당 대표 콘텐츠 1개만 선택
+
+---
+
+## Diversity Rule
+
+Feed 전체가 하나의 주제로 편중되지 않도록 한다.
+
+예)
+
+잘못된 경우
+
+- AI
+- AI
+- AI
+- AI
+- AI
+
+올바른 경우
+
+- AI
+- Programming
+- Productivity
+- Philosophy
+- Book
+- Research
+
+---
+
+## Recommendation Reason
+
+선택된 모든 콘텐츠에는 추천 이유를 생성한다.
+
+예)
+
+- 프로젝트와 높은 관련성
+- 최근 발표된 공식 문서
+- 기존 관심 분야와 연결
+- 장기적으로 가치가 높은 콘텐츠
+
+---
+
+# 8. KDF Generator
+
+## Purpose
+
+Adaptive Discovery Engine이 선택한 콘텐츠를 Daily Feed Dataset으로 생성한다.
+
+Generator는 계산이나 분석을 수행하지 않는다.
+
+입력된 데이터를 조합하여 Dataset을 생성하는 역할만 가진다.
+
+---
+
+## Input
+
+- Selected Contents
+
+---
+
+## Output
+
+- KDF Dataset
+
+---
+
+## Dataset Structure
+
+```
+Feed
+
+├── Feed Metadata
+
+├── Feed Items
+
+│      ├── Discovery Card
+
+│      ├── Recommendation
+
+│      ├── Related Content
+
+│      └── Original URL
+
+└── Generated Time
+```
+
+---
+
+## Feed Metadata
+
+포함 정보
+
+- Feed ID
+- Generated Time
+- Version
+- Item Count
+
+---
+
+## Feed Item
+
+각 Discovery Card는 다음 정보를 가진다.
+
+- Title
+- Summary
+- Source
+- Source Type
+- Published Date
+- Recommendation Reason
+- Related Content
+- Translation Summary
+- Original URL
+
+---
+
+## Immutability
+
+Generator가 생성한 Dataset은 변경하지 않는다.
+
+Dataset 변경이 필요한 경우 새로운 Dataset을 생성한다.
+
+Renderer는 Dataset을 수정할 수 없다.
+
+---
+
+# 9. Dashboard Renderer
+
+## Purpose
+
+Dashboard Renderer는 생성된 KDF Dataset을 사용자에게 표시하는 계층이다.
+
+Renderer는 Presentation Layer이며 어떠한 비즈니스 로직도 수행하지 않는다.
+
+---
+
+## Design Principles
+
+### Read Only
+
+Renderer는 Dataset을 조회만 한다.
+
+추가적인 계산이나 AI 분석을 수행하지 않는다.
+
+---
+
+### Stateless
+
+Renderer는 상태를 저장하지 않는다.
+
+모든 화면은 KDF Dataset을 기반으로 렌더링된다.
+
+---
+
+### Renderer Independence
+
+Renderer는 출력 채널과 독립적이어야 한다.
+
+동일한 Dataset으로 여러 채널을 지원할 수 있어야 한다.
+
+예)
+
+- Web
+- Mobile
+- Email
+- Future Channels
+
+---
+
+## Rendering Flow
+
+```
+KDF Dataset
+
+↓
+
+Renderer
+
+↓
+
+View Model
+
+↓
+
+UI Component
+
+↓
+
+User
+```
+
+Renderer는 Dataset을 UI에서 사용할 수 있는 View Model로 변환한다.
+
+---
+
+## Dashboard Layout
+
+```
+Header
+
+↓
+
+Today's Discovery
+
+↓
+
+Discovery Cards
+
+↓
+
+Related Content
+
+↓
+
+Search
+
+↓
+
+Settings
+```
+
+---
+
+## Discovery Card
+
+### Basic Information
+
+- Title
+- Source
+- Source Type
+- Published Date
+- Summary
+- Recommendation Reason
+
+---
+
+### Expanded Information
+
+- Translation
+- Key Points
+- Related Content
+- Original URL
+
+---
+
+## Card Actions
+
+Renderer는 다음 사용자 행동을 지원한다.
+
+- Expand
+- Collapse
+- Open Original
+- Open Related
+- Export
+- Not Interested
+
+모든 행동은 Learning Signals로 전달된다.
+
+Renderer는 행동을 해석하지 않는다.
+
+---
+
+## Empty State
+
+오늘 생성된 Feed가 없는 경우
+
+```
+No Discovery Available
+```
+
+메시지를 표시한다.
+
+---
+
+## Error State
+
+Dataset을 읽을 수 없는 경우
+
+```
+Feed Loading Failed
+```
+
+상태를 표시한다.
+
+---
+
+# 10. Learning Signals
+
+## Purpose
+
+Learning Signals는 사용자의 행동을 기록하여 향후 Discovery 품질을 향상시키기 위한 데이터이다.
+
+Learning Signal은 콘텐츠 자체를 변경하지 않는다.
+
+---
+
+## Supported Signals
+
+### Passive Signals
+
+사용자의 자연스러운 행동
+
+- Card Expand
+- Original Link
+- Related Content
+- Export
+
+---
+
+### Explicit Signals
+
+사용자가 직접 의사를 표현한 행동
+
+- Not Interested
+
+---
+
+## Learning Policy
+
+V1에서는 행동을 저장만 한다.
+
+자동으로 추천 로직을 변경하지 않는다.
+
+Learning Signal은 이후 Personalized Ranking의 입력 데이터로 활용한다.
+
+---
+
+## Stored Fields
+
+- signal_id
+- content_id
+- signal_type
+- timestamp
+
+필요 시 user_id를 추가할 수 있도록 확장성을 유지한다.
+
+---
+
+# 11. Export Layer
+
+## Purpose
+
+선택한 Discovery를 외부 시스템에서 사용할 수 있는 형태로 전달한다.
+
+Export는 데이터를 변환할 뿐 원본을 수정하지 않는다.
+
+---
+
+## Input
+
+- KDF Dataset
+- Discovery Item
+
+---
+
+## Output
+
+Export Payload
+
+---
+
+## Export Fields
+
+- Title
+- Summary
+- Recommendation
+- Source
+- URL
+- Published Date
+
+---
+
+## Export Principle
+
+Export 대상이 변경되어도 Generator는 영향을 받지 않는다.
+
+새로운 Export 형식은 Export Layer에서만 추가한다.
+
+---
+
+# 12. API Structure
+
+## Internal Modules
+
+```
+collector/
+
+normalizer/
+
+ai/
+
+discovery/
+
+generator/
+
+renderer/
+
+learning/
+
+export/
+
+registry/
+
+database/
+```
+
+각 모듈은 독립적으로 교체 가능해야 한다.
+
+---
+
+## Module Interfaces
+
+### Collector
+
+```
+collect(source)
+```
+
+---
+
+### Normalizer
+
+```
+normalize(rawContent)
+```
+
+---
+
+### AI Pipeline
+
+```
+analyze(content)
+```
+
+---
+
+### Discovery Engine
+
+```
+discover(contents)
+```
+
+---
+
+### Generator
+
+```
+generate(selectedContents)
+```
+
+---
+
+### Renderer
+
+```
+render(dataset)
+```
+
+---
+
+### Export
+
+```
+export(content)
+```
+
+---
+
+# 13. Database Schema
+
+## sources
+
+| Field | Type |
+|------|------|
+| id | UUID |
+| name | TEXT |
+| type | ENUM |
+| category | ENUM |
+| priority | ENUM |
+| reliability | ENUM |
+| language | TEXT |
+| enabled | BOOLEAN |
+| health | ENUM |
+| last_sync | DATETIME |
+
+---
+
+## contents
+
+| Field | Type |
+|------|------|
+| id | UUID |
+| source_id | UUID |
+| title | TEXT |
+| summary | TEXT |
+| language | TEXT |
+| published_at | DATETIME |
+| url | TEXT |
+| content_type | ENUM |
+
+---
+
+## ai_results
+
+| Field | Type |
+|------|------|
+| content_id | UUID |
+| duplicate_group | UUID |
+| translated_summary | TEXT |
+| quality_score | FLOAT |
+| relevance_score | FLOAT |
+| confidence_score | FLOAT |
+
+---
+
+## kdf_feed
+
+| Field | Type |
+|------|------|
+| feed_id | UUID |
+| generated_at | DATETIME |
+| version | TEXT |
+| item_count | INTEGER |
+
+---
+
+## feed_items
+
+| Field | Type |
+|------|------|
+| feed_id | UUID |
+| content_id | UUID |
+| order_index | INTEGER |
+| recommendation_reason | TEXT |
+
+---
+
+## learning_signals
+
+| Field | Type |
+|------|------|
+| signal_id | UUID |
+| content_id | UUID |
+| signal_type | ENUM |
+| timestamp | DATETIME |
+
+---
+
+# 14. Operational Policies
+
+## 14.1 Collection Policy
+
+### Independent Collection
+
+각 Source는 서로 독립적으로 수집된다.
+
+하나의 Source에서 오류가 발생하더라도 다른 Source의 수집은 계속되어야 한다.
+
+---
+
+### Retry Policy
+
+수집 실패 시
+
+```
+Collect
+
+↓
+
+Retry #1
+
+↓
+
+Retry #2
+
+↓
+
+Warning
+
+↓
+
+Disabled
+```
+
+순서로 처리한다.
+
+Retry 횟수는 구현 단계에서 설정 가능하도록 한다.
+
+---
+
+### Incremental Collection
+
+Collector는 마지막 동기화 이후 변경된 콘텐츠만 수집할 수 있어야 한다.
+
+이를 통해 불필요한 중복 수집을 최소화한다.
+
+---
+
+## 14.2 AI Policy
+
+### AI Role
+
+AI는 다음 역할만 수행한다.
+
+- Translation
+- Summarization
+- Categorization
+- Duplicate Detection
+- Quality Evaluation
+- Relevance Evaluation
+
+---
+
+### AI Restrictions
+
+AI는 다음 행위를 수행하지 않는다.
+
+- 새로운 사실 생성
+- 추측 기반 정보 추가
+- 원문의 의미 변경
+- 원문 삭제
+
+---
+
+### Traceability
+
+모든 AI 결과는 원본 콘텐츠를 추적할 수 있어야 한다.
+
+반드시 Original URL을 유지한다.
+
+---
+
+## 14.3 Discovery Policy
+
+### One Feed Per Day
+
+V1에서는 하루 하나의 Feed만 생성한다.
+
+새로운 콘텐츠가 추가되어도 기존 Feed를 수정하지 않는다.
+
+다음 생성 시점에 새로운 Feed를 생성한다.
+
+---
+
+### Feed Size
+
+Feed는 최대 20개의 Discovery Item으로 구성한다.
+
+이는 Dashboard의 가독성과 사용자의 인지 부하를 고려한 제한이다.
+
+---
+
+### Duplicate Policy
+
+동일한 정보를 전달하는 콘텐츠는 하나의 Discovery Item으로 통합한다.
+
+관련 콘텐츠는 Related Content로 연결한다.
+
+---
+
+### Diversity Policy
+
+동일한 주제의 콘텐츠가 Feed를 독점하지 않도록 한다.
+
+Discovery Engine은 다양한 Category를 우선적으로 유지한다.
+
+---
+
+## 14.4 Dataset Policy
+
+### Immutable Dataset
+
+KDF Dataset은 생성 이후 변경하지 않는다.
+
+Feed 수정이 필요한 경우 기존 Dataset을 수정하는 대신 새로운 Feed를 생성한다.
+
+---
+
+### Versioning
+
+모든 Feed는 Version 정보를 가진다.
+
+Version은 Generator가 생성 시점에 부여한다.
+
+---
+
+## 14.5 Renderer Policy
+
+Renderer는 Presentation Layer이다.
+
+Renderer는
+
+- AI 호출
+- Ranking
+- Filtering
+- Reordering
+
+을 수행하지 않는다.
+
+Renderer는 Dataset을 화면에 표시하는 역할만 수행한다.
+
+---
+
+## 14.6 Learning Policy
+
+Learning Signals는 기록만 수행한다.
+
+V1에서는 Discovery 결과에 실시간 반영하지 않는다.
+
+Learning 데이터는 향후 다음 기능의 입력으로 사용한다.
+
+- Personalized Ranking
+- Source Reputation
+- Interest Profile
+
+---
+
+## 14.7 Export Policy
+
+Export는 Dataset을 참조하여 생성한다.
+
+Export 결과가 변경되어도 Dataset은 영향을 받지 않는다.
+
+새로운 Export 형식은 Export Layer만 수정하여 추가 가능해야 한다.
+
+---
+
+# 15. Extension Points
+
+다음 기능은 현재 구조를 변경하지 않고 추가할 수 있도록 설계한다.
+
+## Rule Engine
+
+사용자 정의 규칙을 기반으로 Discovery를 필터링한다.
+
+예)
+
+- 특정 키워드 우선
+- 특정 Source 제외
+- 특정 Category 강조
+
+---
+
+## AI Analysis Versioning
+
+동일 콘텐츠를 새로운 AI 모델로 재분석할 수 있도록 지원한다.
+
+기존 분석 결과는 유지한다.
+
+---
+
+## Semantic Search
+
+키워드가 아닌 의미 기반 검색을 지원한다.
+
+---
+
+## Knowledge Graph
+
+Discovery 간의 관계를 그래프로 표현한다.
+
+---
+
+## Personalized Ranking
+
+Learning Signals를 기반으로 개인화된 Discovery 순서를 제공한다.
+
+---
+
+## Multi-AI
+
+여러 AI 모델을 병렬로 활용할 수 있도록 확장한다.
+
+예)
+
+- GPT
+- Claude
+- Gemini
+
+---
+
+## Source Reputation Learning
+
+장기적으로 Source의 실제 품질을 학습하여 Reliability 보정에 활용한다.
+
+---
+
+## Team Workspace
+
+복수 사용자가 동일한 Discovery 환경을 공유할 수 있도록 확장한다.
+
+---
+
+## MCP Integration
+
+외부 Agent와 Discovery Pipeline을 연결할 수 있도록 한다.
+
+---
+
+## Plugin Ecosystem
+
+Collector, Export, Renderer 등을 Plugin 형태로 추가할 수 있도록 한다.
+
+---
+
+# 16. Technical Acceptance Criteria
+
+KDE Technical Specification V1은 다음 조건을 만족하면 구현 완료로 간주한다.
+
+## Architecture
+
+- Pipeline 구조가 단방향으로 구현되어 있다.
+- 모든 모듈의 책임이 명확히 분리되어 있다.
+- Renderer와 Generator가 독립적으로 동작한다.
+
+---
+
+## Source
+
+- Source Registry를 기반으로 Collector가 동작한다.
+- Source Priority, Reliability, Health를 관리할 수 있다.
+- 장애가 다른 Source에 영향을 주지 않는다.
+
+---
+
+## AI Processing
+
+- Duplicate Detection이 수행된다.
+- Translation이 수행된다.
+- Summary가 생성된다.
+- Category가 분류된다.
+- Quality Score가 생성된다.
+- Relevance Score가 생성된다.
+
+---
+
+## Discovery
+
+- 하루 하나의 Feed를 생성한다.
+- Feed는 최대 20개의 Item으로 구성된다.
+- Duplicate Group당 대표 콘텐츠는 1개만 선택된다.
+- Recommendation Reason이 생성된다.
+
+---
+
+## Dataset
+
+- Dataset은 Immutable이다.
+- Feed Version을 가진다.
+- Feed Metadata를 포함한다.
+
+---
+
+## Renderer
+
+- Dataset을 수정하지 않는다.
+- Web Renderer가 정상 동작한다.
+- Discovery Card를 표시할 수 있다.
+- Related Content를 표시할 수 있다.
+
+---
+
+## Learning
+
+- 사용자 행동이 기록된다.
+- Learning Signals가 독립적으로 저장된다.
+
+---
+
+## Export
+
+- Discovery를 외부 시스템으로 전달할 수 있다.
+- Export Layer는 Generator와 독립적으로 동작한다.
+
+---
+
+# 17. Glossary
+
+| Term | Description |
+|------|-------------|
+| KDE | Knowledge Discovery Engine |
+| KDF | Knowledge Discovery Feed |
+| Source | 외부 정보 제공 시스템 |
+| Collector | Source에서 데이터를 수집하는 모듈 |
+| Normalizer | 데이터를 공통 구조로 변환하는 모듈 |
+| AI Processing Pipeline | 콘텐츠를 분석하고 메타데이터를 생성하는 계층 |
+| Adaptive Discovery Engine | Daily Discovery를 선정하는 모듈 |
+| KDF Generator | Daily Feed를 생성하는 모듈 |
+| KDF Dataset | Generator가 생성한 불변 데이터셋 |
+| Dashboard Renderer | Dataset을 사용자에게 표시하는 계층 |
+| Learning Signals | 사용자 행동 데이터 |
+| Export Layer | Discovery를 외부 시스템으로 전달하는 계층 |
+
+---
+
+# Appendix A. Module Contract
+
+## A.1 Collector
+
+### Input
+
+Source Definition
+
+### Output
+
+Raw Content
+
+### Interface
+
+collect(source)
+
+---
+
+Output Structure
+
+```json
+{
+  "source_id": "uuid",
+  "title": "...",
+  "content": "...",
+  "url": "...",
+  "author": "...",
+  "published_at": "...",
+  "language": "...",
+  "content_type": "...",
+  "metadata": {}
+}
+```
+
+---
+
+## A.2 Normalizer
+
+### Input
+
+Raw Content
+
+### Output
+
+Unified Content
+
+normalize(rawContent)
+
+---
+
+Output
+
+```json
+{
+  "content_id": "...",
+  "source_id": "...",
+  "title": "...",
+  "body": "...",
+  "url": "...",
+  "published_at": "...",
+  "language": "...",
+  "metadata": {}
+}
+```
+
+---
+
+## A.3 AI Pipeline
+
+Input
+
+Unified Content
+
+Output
+
+AI Result
+
+analyze(content)
+
+---
+
+Output
+
+```json
+{
+  "summary": "...",
+  "translated_summary": "...",
+  "category": "...",
+  "duplicate_group": "...",
+  "quality_score": 0.92,
+  "relevance_score": 0.83,
+  "confidence_score": 0.95
+}
+```
+
+---
+
+## A.4 Discovery Engine
+
+discover(contents)
+
+Input
+
+Content + AI Result
+
+Output
+
+Selected Content List
+
+---
+
+## A.5 Generator
+
+generate(contents)
+
+Output
+
+Immutable Feed Dataset
+
+---
+
+## A.6 Renderer
+
+render(dataset)
+
+Output
+
+Dashboard ViewModel
+
+---
+
+## A.7 Export
+
+export(dataset)
+
+Output
+
+Markdown
+
+JSON
+
+Email
+
+Future Formats
+
+
+# Appendix B. Enum Specification
+
+## SourceType
+
+```text
+RSS
+YOUTUBE
+NEWSLETTER
+BLOG
+PODCAST
+WEBSITE
+SOCIAL
+DOCUMENT
+```
+
+---
+
+## Priority
+
+```text
+LOW
+NORMAL
+HIGH
+CRITICAL
+```
+
+---
+
+## Reliability
+
+```text
+LOW
+MEDIUM
+HIGH
+OFFICIAL
+```
+
+---
+
+## SourceHealth
+
+```text
+ACTIVE
+WARNING
+DISABLED
+```
+
+---
+
+## ContentType
+
+```text
+ARTICLE
+VIDEO
+AUDIO
+POST
+DOCUMENT
+PAPER
+```
+
+---
+
+## Category
+
+```text
+AI
+Programming
+Productivity
+Philosophy
+Psychology
+SocialWelfare
+Book
+Research
+Other
+```
+
+---
+
+## LearningSignal
+
+```text
+EXPAND
+
+OPEN_ORIGINAL
+
+OPEN_RELATED
+
+EXPORT
+
+NOT_INTERESTED
+```
+
+# Appendix C. Database Constraints
+
+## UUID
+
+모든 Primary Key는 UUID를 사용한다.
+
+---
+
+## URL
+
+Unique Index
+
+---
+
+## published_at
+
+UTC 저장
+
+Renderer에서 Local Time으로 변환
+
+---
+
+## duplicate_group
+
+Nullable
+
+---
+
+## quality_score
+
+FLOAT
+
+Range
+
+0.0 ~ 1.0
+
+---
+
+## relevance_score
+
+FLOAT
+
+Range
+
+0.0 ~ 1.0
+
+---
+
+## confidence_score
+
+FLOAT
+
+Range
+
+0.0 ~ 1.0
+
+---
+
+## recommendation_reason
+
+최대 300자
+
+---
+
+## translated_summary
+
+최대 2,000자
+
+---
+
+## summary
+
+최대 1,000자
+
+# Appendix D. Error Handling
+
+## Collector
+
+NETWORK_ERROR
+
+AUTH_ERROR
+
+TIMEOUT
+
+UNSUPPORTED_SOURCE
+
+---
+
+## AI Pipeline
+
+MODEL_TIMEOUT
+
+MODEL_ERROR
+
+INVALID_OUTPUT
+
+EMPTY_RESULT
+
+---
+
+## Generator
+
+EMPTY_FEED
+
+INVALID_DATASET
+
+---
+
+## Renderer
+
+DATASET_NOT_FOUND
+
+INVALID_VERSION
+
+RENDER_FAILED
+
+---
+
+## Retry Policy
+
+Collector
+
+3회 Retry
+
+AI
+
+1회 Retry
+
+Generator
+
+Retry 없음
+
+Renderer
+
+Retry 없음
+
+# Appendix E. Discovery Ranking Rule
+
+최종 Ranking은 다음 요소를 사용한다.
+
+| Factor | Weight |
+|---------|--------|
+| Project Relevance | 35% |
+| Quality Score | 30% |
+| Source Priority | 15% |
+| Reliability | 10% |
+| Published Date | 10% |
+
+---
+
+동일 점수인 경우
+
+1.
+
+Official Source 우선
+
+↓
+
+2.
+
+최신 콘텐츠 우선
+
+↓
+
+3.
+
+Priority 높은 Source 우선
+
+# Appendix F. AI Prompt Contract
+
+AI는 반드시 다음 원칙을 따른다.
+
+## Allowed
+
+요약
+
+번역
+
+분류
+
+품질 평가
+
+관련성 평가
+
+추천 이유 생성
+
+---
+
+## Forbidden
+
+새로운 사실 생성
+
+추측
+
+의견 추가
+
+광고 문구 생성
+
+과장 표현
+
+원문의 의미 변경
+
+---
+
+## 반드시 유지
+
+Original URL
+
+Original Title
+
+Published Date
+
+Source
+
+# Appendix G. Configuration
+
+## Feed
+
+Daily Feed Limit
+
+20
+
+---
+
+## Duplicate Similarity
+
+0.90
+
+---
+
+## Minimum Quality
+
+0.40
+
+---
+
+## Minimum Relevance
+
+0.30
+
+---
+
+## Summary Length
+
+300자 이내
+
+---
+
+## Recommendation Length
+
+120자 이내
+
+---
+
+## Related Content
+
+최대 5개
+
+---
+
+## Feed Generation
+
+매일 1회
+
+
+
+
+# End of Document
+
+=== END OF KDE_Technical_Specification_v1.0 ===

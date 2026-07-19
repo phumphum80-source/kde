@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+*.db
+*.db-wal
+*.db-shm
+backend/venv/
+backend/.venv/
+.DS_Store
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Logs
+*.log
