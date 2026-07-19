@@ -51,6 +51,11 @@ echo ""
 echo "  종료하려면 Ctrl+C를 누르세요."
 echo "=================================================="
 
+# 브라우저 자동 실행
+echo "  브라우저를 엽니다..."
+sleep 2
+open http://localhost:5173 || true
+
 # Ctrl+C 시 프로세스 종료
 cleanup() {
   echo ""
